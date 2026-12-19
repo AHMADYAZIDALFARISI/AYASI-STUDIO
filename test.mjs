@@ -35,3 +35,17 @@ for(let mode of ['own','both']){
 }
 let s=init();act(s,{cmd:'timer'},10);assert.throws(()=>act(s,{cmd:'lock',id:88},60011));assert.equal(s.slots.length,0)
 console.log('12 specific duplicate scenarios + fearless own/both + timer expiry passed')
+import {cup,result} from './web/cup.mjs'
+for(let count=2;count<=32;count++)for(let mode of ['Group','Single','Double']){
+ let c=cup(Array.from({length:count},(_,id)=>({id:String(id),name:String(id)})),mode)
+ while(c.pairs.length){result(c,0,c.pairs[0][c.results.length%2]);assert.ok(c.results.length<=500)}
+ assert.ok(c.champion)
+ if(mode==='Group')assert.equal(new Set(c.results.map(x=>x.pair.sort().join(','))).size,count*(count-1)/2)
+ else assert.ok(c.teams.every(t=>t.id===c.champion||t.l===(mode==='Double'?2:1)))
+}
+console.log('93 tournament simulations passed')
+import {stable} from './web/ocr.mjs'
+let row={killscore1:2,killscore2:9,gold1:'11.2K',gold2:'9O00',turret2:-1}
+assert.deepEqual(stable(row,row,{killscore2:1,gold1:9000}),{killscore1:2,gold1:11200})
+assert.deepEqual(stable(row,{},{}),{})
+console.log('OCR validation passed')
