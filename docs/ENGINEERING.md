@@ -1,0 +1,10 @@
+# Arsitektur beta
+Server Node 24 memakai node:sqlite. HTTP POST /action membutuhkan x-pin dan JSON berisi cmd, rev dan parameter. GET /state memberikan snapshot. GET /events memakai Server-Sent Events untuk snapshot awal, pembaruan dan reconnect. POST /photo menerima PNG hingga 1,5 MB. Aset foto disimpan berdasarkan hash di luar web. GET /backup membutuhkan PIN. POST /ocr memakai alamat loopback tetap. Koneksi WebSocket digunakan oleh adapter OBS.
+
+Contoh payload lock pertama adalah {"cmd":"lock","id":88,"rev":0}. Respons 409 menandai revisi usang. HTTP 403 untuk PIN atau origin salah. HTTP 400 untuk perintah ditolak. web/core.mjs mendefinisikan perintah, validasi dan struktur. web/cup.mjs menghitung pasangan. web/ocr.mjs menyaring observasi berulang. web/air.mjs membentuk output dan preview dari data yang sama. web/app.mjs mengelola kontrol operator.
+
+Setiap perubahan sukses menjadi satu baris log(rev,cmd,body,tm). Server membandingkan rev secara sinkron, menjalankan reducer pada salinan, menyimpan snapshot kemudian mengirim pembaruan. State invalid tidak mengganti state aktif. Jam memakai deadline sehingga browser yang dibuka terlambat dapat menghitung sisa waktu. Undo/redo mencatat revisi baru dengan isi lama. Stack undo sementara hilang setelah restart, pemulihan revisi via log tersedia. Snapshot mencakup seluruh arsip sehingga database dapat membesar. Batas isi state 6 juta karakter. Pantau ruang disk dan buat backup berkala. Gunakan satu proses server per folder.
+
+Batas akses beta berupa satu PIN tulis per server. Mode LAN memakai HTTP biasa, seluruh klien dapat membaca data dan foto serta PIN dapat terlihat di jaringan. Gunakan jaringan produksi khusus tepercaya atau localhost. Jangan simpan data sensitif dan jangan publikasikan server. Repository open source hanya untuk kode.
+
+Prioritas berikutnya adalah pemisahan hak operator, compact log dengan tabel arsip terpisah, tes browser dan perangkat, bracket tetap, label bilingual lengkap serta editor per layer. Kriteria ketahanan dijabarkan dalam QA.md.

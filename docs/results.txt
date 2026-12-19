@@ -1,0 +1,6 @@
+120 drafts + duplicate, correction, cross-team, finish OK 159.452815 ms
+12 specific duplicate scenarios + fearless own/both + timer expiry passed
+93 tournament simulations passed
+OCR validation passed
+HTTP / PIN / SSE / conflict / duplicate / swap / undo / redo / backup / restart passed. Loopback HTTP 100 writes p95 3.15 ms
+8 panel and 9 scene markup smoke checks passed
